@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barbearia GS • Painel Administrativo</title>
+    <meta name="description" content="Sistema de gestão completo para barbearias modernas">
+    
+    <!-- Fontes Modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <!-- Ícones modernos -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💈%3C/text%3E%3C/svg%3E">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+
+<body>
+    <div id="notification-container"></div>
+
+    <header class="main-header">
+        <nav class="nav-container">
+            <div class="brand-section">
+                <a href="#" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-cut"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">Barbearia GS</span>
+                        <span class="brand-subtitle">Painel Administrativo</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="nav-tabs">
+                <button type="button" class="nav-tab active" data-tab="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="agenda">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Agenda</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="clientes">
+                    <i class="fas fa-users"></i>
+                    <span>Clientes</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Relatórios</span>
+                </button>
+            </div>
+
+            <div class="nav-actions">
+                <button class="notification-btn" title="Notificações">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-menu">
+                    <button class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Dashboard Principal -->
+    <main id="dashboardMain" class="dashboard-main">
+        <div class="dashboard-header">
+            <div class="page-title">
+                <h1>Dashboard</h1>
+                <p>Visão geral do seu negócio</p>
+            </div>
+            <div class="header-actions">
+                <div class="date-range">
+                    <span id="currentDate"></span>
+                </div>
+                <button class="refresh-btn" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt"></i>
+                    Atualizar
+                </button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- KPIs Principais -->
+            <div class="kpi-section">
+                <div class="kpi-card revenue">
+                    <div class="kpi-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="dashRevenue">R$ 0,00</div>
+                        <div class="kpi-label">Receita do Mês</div>
+                        <div class="kpi-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +12.5%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card appointments">
+                    <div class="kpi-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="dashAppointments">0</div>
+                        <div class="kpi-label">Agendamentos</div>
+                        <div class="kpi-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +8.3%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card clients">
+                    <div class="kpi-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="dashClients">0</div>
+                        <div class="kpi-label">Clientes Ativos</div>
+                        <div class="kpi-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +5.2%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card ticket">
+                    <div class="kpi-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="dashTicket">R$ 0,00</div>
+                        <div class="kpi-label">Ticket Médio</div>
+                        <div class="kpi-trend neutral">
+                            <i class="fas fa-minus"></i>
+                            0.0%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos e Tabelas -->
+            <div class="dashboard-widgets">
+                <div class="widget chart-widget">
+                    <div class="widget-header">
+                        <h3>Faturamento dos Últimos 7 Dias</h3>
+                        <div class="widget-actions">
+                            <button class="widget-btn"><i class="fas fa-expand"></i></button>
+                        </div>
+                    </div>
+                    <div class="widget-content">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="widget appointments-widget">
+                    <div class="widget-header">
+                        <h3>Próximos Agendamentos</h3>
+                        <a href="#" class="view-all">Ver todos</a>
+                    </div>
+                    <div class="widget-content">
+                        <div id="upcomingAppointments" class="appointments-list">
+                            <!-- Será preenchido via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget popular-services">
+                    <div class="widget-header">
+                        <h3>Serviços Mais Populares</h3>
+                    </div>
+                    <div class="widget-content">
+                        <div class="services-list" id="popularServices">
+                            <!-- Será preenchido via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget recent-activity">
+                    <div class="widget-header">
+                        <h3>Atividade Recente</h3>
+                    </div>
+                    <div class="widget-content">
+                        <div class="activity-list" id="recentActivity">
+                            <!-- Será preenchido via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="clientesMain">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Gestão de Clientes</h1>
+                <p>Cadastre e gerencie seus clientes</p>
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div class="left-column">
+                <div class="card modern-card">
+                    <div class="card-header">
+                        <div class="header-content">
+                            <i class="fas fa-user-plus header-icon"></i>
+                            <h3>Cadastro de Cliente</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form id="clientForm" class="form-grid">
+                            <div class="form-row">
+                                <div class="field"><label for="clientName">Nome *</label><input type="text"
+                                        id="clientName" required placeholder="Nome completo do cliente"></div>
+                                <div class="field"><label for="clientPhone">Telefone</label><input type="tel"
+                                        id="clientPhone" placeholder="(XX) XXXXX-XXXX" maxlength="15"></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="field"><label for="clientType">Tipo</label><select id="clientType">
+                                        <option value="cliente">Cliente Avulso</option>
+                                        <option value="plano_jc">Plano RA</option>
+                                    </select></div>
+                                <div class="field hidden-block" id="clientValueField"><label for="clientValue">Valor
+                                        Mensal (R$)</label><input type="number" id="clientValue" step="0.01"></div>
+                                <div class="field hidden-block" id="clientPayDayField"><label for="clientPayDay">Dia
+                                        Pgto.</label><input type="number" id="clientPayDay" min="1" max="31"></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="field"><label for="clientStatus">Status</label><select id="clientStatus">
+                                        <option value="ativo">Ativo</option>
+                                        <option value="pausado">Pausado</option>
+                                        <option value="inativo">Inativo</option>
+                                    </select></div>
+                                <div class="field"><label>&nbsp;</label><button type="submit" id="saveClientBtn"
+                                        class="btn btn-primary">Salvar Cliente</button></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card modern-card" style="margin-top:24px;">
+                    <div class="card-header">
+                        <div class="header-content">
+                            <i class="fas fa-list header-icon"></i>
+                            <h3>Lista de Clientes</h3>
+                        </div>
+                        <div class="header-stats">
+                            <span class="stat-item">
+                                <span class="stat-value" id="totalClients">0</span>
+                                <span class="stat-label">Total</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="client-list-controls">
+                            <div class="search-wrapper">
+                                <i class='bx bx-search'></i>
+                                <input type="search" id="clientSearch" placeholder="Pesquisar por nome ou telefone...">
+                            </div>
+                            <div class="client-filter-tabs">
+                                <button class="filter-tab-btn active" data-filter="all">Todos</button>
+                                <button class="filter-tab-btn" data-filter="cliente">Cliente Avulso</button>
+                                <button class="filter-tab-btn" data-filter="plano_jc">Plano JC</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Telefone</th>
+                                    <th>Tipo</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-value" id="activeMembers">0</div>
+                            <div class="summary-label">Membros Plano</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="summary-content">
+                            <div class="summary-value" id="estimatedRevenue">R$ 0,00</div>
+                            <div class="summary-label">Receita Estimada</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card modern-card">
+                    <div class="card-header">
+                        <div class="header-content">
+                            <i class="fas fa-credit-card header-icon"></i>
+                            <h3>Pagamentos do Mês</h3>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn-sm btn-outline">
+                                <i class="fas fa-download"></i>
+                                Exportar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Cliente</th>
+                                    <th>Valor</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="payments-total">Total do mês: <span id="monthlyTotal">R$ 0,00</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="agendaMain">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Agenda</h1>
+                <p>Gerencie seus horários e agendamentos</p>
+            </div>
+        </div>
+
+        <div class="agenda-controls">
+            <div class="controls-section">
+                <div class="control-group">
+                    <label for="profissionalSelect">Profissional</label>
+                    <select id="profissionalSelect" class="modern-select">
+                        <option value="">Todos os profissionais</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dataFiltro">Data</label>
+                    <input type="date" id="dataFiltro" class="modern-input" />
+                </div>
+                <div class="control-group">
+                    <label for="horaFiltro">Horário</label>
+                    <select id="horaFiltro" class="modern-select">
+                        <option value="">Todos os horários</option>
+                    </select>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="buscarBtn" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Buscar
+                </button>
+                <button id="bloquearBtn" class="btn btn-danger">
+                    <i class="fas fa-ban"></i>
+                    Bloquear
+                </button>
+                <button id="desbloquearBtn" class="btn btn-success">
+                    <i class="fas fa-check-circle"></i>
+                    Desbloquear
+                </button>
+            </div>
+        </div>
+
+        <div class="agenda-container">
+            <div id="agenda-grid" class="modern-agenda-grid">
+                <!-- horários via JS -->
+            </div>
+        </div>
+    </main>
+
+    <main id="reportsMain">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Relatórios</h1>
+                <p>Análise detalhada do seu negócio</p>
+            </div>
+        </div>
+
+        <div class="reports-kpis">
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value" id="kpiQtd">0</div>
+                    <div class="kpi-label">Agendamentos</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value" id="kpiBruto">R$ 0,00</div>
+                    <div class="kpi-label">Faturamento</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value" id="kpiTicket">R$ 0,00</div>
+                    <div class="kpi-label">Ticket Médio</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reports-grid">
+            <div class="card modern-card report-filters">
+                <div class="card-header">
+                    <div class="header-content">
+                        <i class="fas fa-filter header-icon"></i>
+                        <h3>Filtros do Relatório</h3>
+                    </div>
+                </div>
+            <div class="card-body">
+                <div class="reports-toolbar" style="padding:0; border:0; margin-bottom: 24px;">
+                    <div class="field"><label for="relProf">Profissional</label><select id="relProf"></select></div>
+                    <div class="field"><label for="relDe">De</label><input type="date" id="relDe"></div>
+                    <div class="field"><label for="relAte">Até</label><input type="date" id="relAte"></div>
+                    <div class="field">
+                        <div class="actions">
+                            <button id="relGerarBtn" class="btn btn-primary"><i class="bx bx-bar-chart"></i>
+                                Gerar</button>
+                            <button id="exportCsv" class="btn btn-light"><i class="bx bx-download"></i> CSV</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body-table">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Profissional</th>
+                            <th>Cliente</th>
+                            <th>Serviço</th>
+                            <th>Forma</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="relDetalheTbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+            <div class="card modern-card chart-card">
+                <div class="card-header">
+                    <div class="header-content">
+                        <i class="fas fa-chart-pie header-icon"></i>
+                        <h3>Faturamento por Serviço</h3>
+                    </div>
+                    <div class="header-actions">
+                        <select class="period-select">
+                            <option value="week">Esta Semana</option>
+                            <option value="month">Este Mês</option>
+                            <option value="quarter">Este Trimestre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body chart-container">
+                    <div class="chart-wrapper">
+                        <canvas id="reportsChart"></canvas>
+                    </div>
+                    <div id="reportsChartLegend" class="modern-chart-legend"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="mainModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <button class="modal-close" id="modalClose">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
